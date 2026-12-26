@@ -1,0 +1,32 @@
+# BUILD IMAGE
+FROM node:16-alpine AS builder
+
+WORKDIR /usr/src/app
+
+COPY code/example-frontend/package.json code/example-frontend/package-lock.json ./
+
+RUN npm ci --no-audit --no-fund
+
+COPY code/example-frontend/public ./public
+COPY code/example-frontend/src ./src
+
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+
+RUN npm run build
+
+# FINAL IMAGE
+FROM node:16-alpine
+
+WORKDIR /usr/src/app
+
+RUN adduser -D appuser && \
+    npm install -g serve && \
+    rm -rf /root/.npm
+
+COPY --from=builder --chown=appuser:appuser /usr/src/app/build ./build
+
+USER appuser
+
+EXPOSE 5001
+
+CMD ["serve", "-s", "-l", "5001", "build"]
