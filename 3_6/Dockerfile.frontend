@@ -4,25 +4,25 @@ WORKDIR /usr/src/app
 
 COPY code/example-frontend .
 
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && \
     curl -fsSL https://deb.nodesource.com/setup_16.x -o /tmp/setup_16.x && \
     bash /tmp/setup_16.x && \
     rm -f /tmp/setup_16.x && \
     apt-get install -y --no-install-recommends nodejs && \
-    rm -rf /var/lib/apt/lists/*  && \
+    rm -rf /var/lib/apt/lists/* && \
     npm install -g serve && \
-    # Configure the app user 
-    useradd -m appuser && \
-    chown appuser:appuser /usr/src/app && \
     # Install dependencies, build the app
     npm ci --no-audit --no-fund && \
     npm run build && \
     # Clean up unnecessary files to reduce image size
-    rm -rf node_modules src public package-lock.json
+    rm -rf node_modules src public package-lock.json /root/.npm && \
+    # Configure the app user
+    useradd -m appuser && \
+    chown -R appuser:appuser /usr/src/app
 
 USER appuser
-
-ENV REACT_APP_BACKEND_URL=http://localhost:8080
 
 EXPOSE 5001
 
