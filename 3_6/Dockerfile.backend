@@ -1,0 +1,18 @@
+FROM golang:alpine
+
+WORKDIR /usr/src/app
+
+RUN adduser -D appuser && chown appuser:appuser /usr/src/app
+
+COPY --chown=appuser:appuser code/example-backend .
+
+USER appuser
+
+RUN go build && rm -rf /usr/src/app/.cache
+
+EXPOSE 8080
+
+ENV PORT=8080
+ENV REQUEST_ORIGIN=http://localhost:5001
+
+CMD ["./server"]
